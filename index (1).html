@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mi plan de gimnasio</title>
+<meta name="theme-color" content="#0f1b2a">
+<style>
+:root{
+  --bg:#e9edf2; --card:#fff; --ink:#142030; --mute:#5b6b7d; --line:#d5dce4; --soft:#f3f6f9; --cur:#fff1bf; --curb:#e8a100;
+  --push:#e4572e; --pull:#2f6fed; --legs:#12997f; --rest:#7a5cc7; --peso:#0e7490; --good:#0f8a4b; --bad:#c62828;
+  --hero:#0f1b2a;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0b121b;--card:#142030;--ink:#eaf0f6;--mute:#9db0c3;--line:#26364a;--soft:#1a2a3d;--cur:#4a3b0c;--curb:#f2b01e;--good:#4ade80;--bad:#ff8a80}
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;padding-bottom:env(safe-area-inset-bottom)}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--curb);outline-offset:2px}
+
+.hero{background:var(--hero);color:#fff;padding:calc(18px + env(safe-area-inset-top)) 18px 20px;background-image:linear-gradient(135deg,#0f1b2a 55%,#16344d)}
+.hero h1{margin:0;font-size:clamp(1.7rem,6vw,2.4rem);font-weight:800;letter-spacing:-.03em;line-height:1.05}
+.hero p{margin:6px 0 14px;color:#a9bccf;font-size:.95rem}
+.chips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:640px}
+.chip{background:rgba(255,255,255,.09);border-radius:14px;padding:10px 12px}
+.chip small{display:block;color:#a9bccf;font-size:.74rem}
+.chip b{font-size:1.25rem;font-weight:800}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+.tools label{color:#a9bccf;font-size:.9rem}
+.tools select,.btn{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);color:#fff;border-radius:999px;padding:8px 14px;cursor:pointer}
+.tools select option{color:#000}
+.tools .sp{flex:1}
+
+nav{position:sticky;top:0;z-index:10;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:10px 12px;background:var(--bg);box-shadow:0 1px 0 var(--line)}
+nav::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;min-width:62px;padding:8px 12px;border:2px solid var(--line);border-radius:14px;background:var(--card);font-weight:700;line-height:1.15;cursor:pointer;text-align:center}
+.tab small{display:block;font-weight:500;font-size:.7rem;color:var(--mute)}
+.tab[aria-selected=true]{background:var(--c);border-color:var(--c);color:#fff}
+.tab[aria-selected=true] small{color:#fff}
+
+main{max-width:980px;margin:0 auto;padding:14px 12px 48px}
+.day{display:none}.day.on{display:block}
+.dh{background:var(--c);color:#fff;border-radius:20px;padding:16px 18px;margin-bottom:12px}
+.dh h2{margin:0;font-size:1.7rem;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.dh p{margin:4px 0 0;opacity:.92}
+.note{background:var(--card);border-left:5px solid var(--c);border-radius:10px;padding:10px 14px;margin:0 0 12px;font-size:.92rem}
+.cardio{display:grid;gap:8px;margin:0 0 12px}
+.cardio label{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer}
+.cardio input{width:24px;height:24px;accent-color:var(--c);flex:none}
+
+.wrap{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+table{border-collapse:collapse;width:100%}
+th,td{padding:6px;text-align:center;border-bottom:1px solid var(--line)}
+th{background:var(--soft);font-size:.78rem;font-weight:700;color:var(--mute)}
+td:first-child,th:first-child{text-align:left;padding-left:14px}
+td.ser{font-weight:700;white-space:nowrap;font-size:.88rem}
+.ex b{display:block;font-weight:700}
+.ex span{font-size:.78rem;color:var(--mute)}
+td.cur,th.cur{background:var(--cur)}
+th.cur{color:var(--ink)}
+input[type=text]{width:100%;min-width:48px;border:1px solid var(--line);border-radius:10px;background:var(--soft);text-align:center;padding:9px 2px;font-size:1rem}
+td.cur input{border-color:var(--curb)}
+tr:last-child td{border-bottom:0}
+
+.tips{margin:14px 0 0;padding:0;list-style:none;display:grid;gap:8px;font-size:.92rem}
+.tips li{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.go{margin-top:12px;display:inline-block;background:var(--peso);color:#fff;border:0;border-radius:999px;padding:11px 20px;font-weight:700;cursor:pointer}
+
+/* peso */
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:12px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.stat small{display:block;color:var(--mute);font-size:.78rem}
+.stat b{font-size:1.5rem;font-weight:800}
+.stat input{margin-top:2px;font-size:1.3rem;font-weight:800}
+.stat.big{background:var(--peso);color:#fff;border-color:var(--peso)}
+.stat.big small{color:#d7f1f7}
+.pg{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.pr{display:grid;grid-template-columns:52px 1.2fr 1fr 1fr 1.1fr;gap:6px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line);text-align:center}
+.pr:last-child{border-bottom:0}
+.pr.h{background:var(--soft);font-size:.74rem;font-weight:700;color:var(--mute)}
+.pr .w{font-weight:700}
+.pr.cur{background:var(--cur)}
+.good{color:var(--good);font-weight:700}.bad{color:var(--bad);font-weight:700}
+
+@media screen and (max-width:720px){
+  .hero{padding-bottom:16px}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  table,thead,tbody{display:block}
+  thead{display:none}
+  tr{display:grid;grid-template-columns:repeat(4,1fr);gap:8px 6px;padding:14px 12px;border-bottom:1px solid var(--line)}
+  tr:last-child{border-bottom:0}
+  td{display:block;padding:0;border:0;text-align:center}
+  td:first-child{grid-column:1/-1;text-align:left;padding:0}
+  td.ser{grid-column:1/-1;text-align:left;color:var(--mute);margin-top:-4px}
+  td[data-w]{background:transparent}
+  td[data-w]::before{content:"S" attr(data-w);display:block;font-size:.68rem;font-weight:700;color:var(--mute);margin-bottom:2px}
+  td.cur{background:var(--cur);border-radius:12px;padding:4px 3px}
+  input[type=text]{height:46px}
+  .pr{grid-template-columns:34px 1.15fr 1fr 1fr 1fr;gap:4px;padding:8px 6px;font-size:.88rem}
+  .pr input[type=text]{height:42px;min-width:0;padding:4px 1px;font-size:.95rem}
+}
+@media (min-width:721px){.stats{grid-template-columns:repeat(3,1fr)}}
+
+.printonly{display:none}
+@media print{
+  @page{size:A4 portrait;margin:9mm}
+  body{background:#fff;color:#000;font-size:11pt}
+  .hero,nav{display:none!important}
+  main{padding:0;max-width:none}
+  .day{display:block!important;break-after:page;page-break-after:always}
+  .day:last-child{break-after:auto;page-break-after:auto}
+  .dh{border-radius:0;padding:8px 12px}.dh h2{font-size:1.3rem}
+  .wrap,.pg{border:1px solid #555;border-radius:0}
+  th,td{border:1px solid #777;padding:2px}
+  td{height:34px}
+  th{background:#eee!important;color:#000}
+  td.cur,th.cur,.pr.cur{background:#fff!important}
+  input[type=text]{border:0;background:transparent;height:26px;border-radius:0}
+  .cardio label,.tips li,.stat{border-color:#777;background:#fff;color:#000}
+  .stat.big{background:#fff;color:#000}.stat.big small{color:#444}
+  .go,.note{display:none}
+  .pr{border-color:#777}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body.blank input[type=text]{color:transparent}
+  body.blank .cardio input{appearance:none;-webkit-appearance:none;border:2px solid #333;border-radius:4px}
+}
+</style>
+</head>
+<body>
+<div class="hero">
+  <h1>Mi plan de gimnasio</h1>
+  <p>Push, Pull y Piernas. 3 series de 12 a 15 repeticiones.</p>
+  <div class="chips">
+    <div class="chip"><small>Peso inicial</small><b id="hIni">—</b></div>
+    <div class="chip"><small>Peso actual</small><b id="hAct">—</b></div>
+    <div class="chip"><small>Bajado</small><b id="hBaj">—</b></div>
+  </div>
+  <div class="tools">
+    <label for="semana">Semana actual</label>
+    <select id="semana"></select>
+    <span class="sp"></span>
+    <button class="btn" id="pImp">Imprimir con mis datos</button>
+    <button class="btn" id="pBlanco">Imprimir en blanco</button>
+  </div>
+</div>
+<nav id="tabs" role="tablist" aria-label="Días y peso"></nav>
+<main id="main"></main>
+
+<script>
+(function(){
+  var WEEKS = 8, KEY = "plan-gym-v1";
+  var state = {week:1, v:{}};
+  try { var s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v) state = s; } catch(e){}
+  function save(){ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){} }
+
+  var PUSH = [["Press de pecho en máquina","Partida: 44 kg"],["Press de hombro (máquina o mancuernas)",""],["Elevaciones laterales con mancuernas",""],["Tríceps tras la cabeza con mancuerna","Partida: 6 kg"],["Extensión de tríceps en polea",""]];
+  var PULL = [["Remo","Partida: 45 kg"],["Jalón al pecho en polea",""],["Face pull o remo con mancuerna",""],["Curl de bíceps con barra W","Partida: 15 kg"],["Curl martillo con mancuernas",""]];
+  var LEGS = [["Leg press","Partida: 55 kg"],["Extensión de piernas","Partida: 33 kg"],["Curl de pierna","Partida: 32 kg"],["Elevación de talones",""],["Puente de glúteos o hip thrust",""],["Abdominales (plancha o crunch)","Tiempo o repeticiones"]];
+  var INC = " · 10 grados de inclinación · 4.5 km/h";
+  var CIN = "Caminadora al llegar: 10 min"+INC, COUT = "Caminadora al final: 20–30 min"+INC, CINL = "Caminadora al llegar: 10–15 min"+INC;
+  var DAYS = [
+    {id:"lun",n:"Lunes",t:"Push",sub:"Pecho, hombro y tríceps",c:"--push",ex:PUSH,cin:CIN,cout:COUT},
+    {id:"mar",n:"Martes",t:"Pull",sub:"Espalda y bíceps",c:"--pull",ex:PULL,cin:CIN,cout:COUT},
+    {id:"mie",n:"Miércoles",t:"Piernas",sub:"Piernas, glúteos y abdomen",c:"--legs",ex:LEGS,cin:CINL},
+    {id:"jue",n:"Jueves",t:"Push",sub:"Pecho, hombro y tríceps",c:"--push",ex:PUSH,cin:CIN,cout:COUT},
+    {id:"vie",n:"Viernes",t:"Pull",sub:"Espalda y bíceps",c:"--pull",ex:PULL,cin:CIN,cout:COUT},
+    {id:"sab",n:"Sábado",t:"Piernas",sub:"Piernas, glúteos y abdomen",c:"--legs",ex:LEGS,cin:CINL,note:"Si aún no te adaptas a los 6 días, deja el sábado como caminata suave y súmalo cuando duermas bien y tengas energía."}
+  ];
+  function esc(t){ return String(t).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];}); }
+  function val(k){ return state.v[k] || ""; }
+  function inp(k,label){ return '<input type="text" inputmode="decimal" autocomplete="off" aria-label="'+esc(label)+'" data-k="'+k+'" value="'+esc(val(k))+'">'; }
+
+  var html="", tabHtml="";
+  DAYS.forEach(function(d){
+    tabHtml += '<button class="tab" role="tab" data-id="'+d.id+'" style="--c:var('+d.c+')">'+d.n.slice(0,3)+'<small>'+d.t+'</small></button>';
+    var th='<th>Ejercicio</th><th>Series</th>';
+    for (var w=1;w<=WEEKS;w++) th+='<th data-w="'+w+'">Sem '+w+'</th>';
+    var rows="";
+    d.ex.forEach(function(e,i){
+      rows+='<tr><td class="ex"><b>'+esc(e[0])+'</b>'+(e[1]?'<span>'+esc(e[1])+'</span>':'')+'</td><td class="ser">3 × 12–15</td>';
+      for (var w=1;w<=WEEKS;w++) rows+='<td data-w="'+w+'">'+inp(d.id+"-"+i+"-"+w, d.n+", "+e[0]+", semana "+w+" (kg)")+'</td>';
+      rows+='</tr>';
+    });
+    var cardio='<div class="cardio"><label><input type="checkbox" data-k="'+d.id+'-ci"> '+esc(d.cin)+'</label>'
+      +(d.cout?'<label><input type="checkbox" data-k="'+d.id+'-co"> '+esc(d.cout)+'</label>':'')+'</div>';
+    html+='<section class="day" id="d-'+d.id+'" style="--c:var('+d.c+')" role="tabpanel"><div class="dh"><h2>'+d.n+': '+d.t+'</h2><p>'+d.sub+'</p></div>'
+      +(d.note?'<div class="note">'+esc(d.note)+'</div>':'')+cardio
+      +'<div class="wrap"><table><thead><tr>'+th+'</tr></thead><tbody>'+rows+'</tbody></table></div>'
+      +'<ul class="tips"><li>Anota el peso (kg) de cada semana. Descansa 60–90 segundos entre series.</li>'
+      +'<li>Semana 1: solo 2 series por ejercicio. Desde la semana 2, 3 series.</li>'
+      +'<li>Cuando completes las 3 series de 15 con buena técnica, sube 2–2.5 kg y vuelve a empezar en 12.</li></ul></section>';
+  });
+
+  /* Domingo */
+  tabHtml+='<button class="tab" role="tab" data-id="dom" style="--c:var(--rest)">Dom<small>Descanso</small></button>';
+  html+='<section class="day" id="d-dom" style="--c:var(--rest)" role="tabpanel"><div class="dh"><h2>Domingo: descanso</h2><p>Tus músculos se recuperan hoy. Si quieres, camina suave.</p></div>'
+    +'<ul class="tips"><li>Duerme 7–8 horas y come proteína suficiente (1.6–2 g por kg de peso).</li>'
+    +'<li>Cada 6–8 semanas cambia 2 o 3 ejercicios por una variante y haz una semana de descarga con 40–50% menos peso.</li>'
+    +'<li>Señales para descansar más: cansancio constante, mal sueño, o que los pesos bajen semana tras semana.</li></ul>'
+    +'<button class="go" data-go="peso">Registrar mi peso</button></section>';
+
+  /* Peso */
+  tabHtml+='<button class="tab" role="tab" data-id="peso" style="--c:var(--peso)">Peso<small>Progreso</small></button>';
+  var pr='<div class="pr h"><span>Sem</span><span>Peso (kg)</span><span>Cambio</span><span>Total</span><span>Cintura (cm)</span></div>';
+  for (var w=1;w<=WEEKS;w++) pr+='<div class="pr" data-w="'+w+'"><span class="w">'+w+'</span>'+inp("dom-pc-"+w,"Peso semana "+w)+'<span id="ch'+w+'">—</span><span id="tt'+w+'">—</span>'+inp("dom-ci-"+w,"Cintura semana "+w)+'</div>';
+  html+='<section class="day" id="d-peso" style="--c:var(--peso)" role="tabpanel"><div class="dh"><h2>Mi peso</h2><p>Pésate 1 vez por semana, a la misma hora y en ayunas.</p></div>'
+    +'<div class="stats">'
+    +'<div class="stat"><small>Peso con el que empecé (kg)</small>'+inp("p-ini","Peso inicial")+'</div>'
+    +'<div class="stat"><small>Mi meta (kg)</small>'+inp("p-meta","Meta de peso")+'</div>'
+    +'<div class="stat"><small>Peso actual</small><b id="sAct">—</b></div>'
+    +'<div class="stat big"><small>Total bajado</small><b id="sBaj">—</b></div>'
+    +'<div class="stat"><small>Promedio por semana</small><b id="sProm">—</b></div>'
+    +'<div class="stat"><small>Me falta para la meta</small><b id="sFalta">—</b></div></div>'
+    +'<div class="pg">'+pr+'</div>'
+    +'<ul class="tips"><li>Un ritmo sano de bajada es de 0.5 a 1 kg por semana.</li><li>Mira el promedio de varias semanas, no un solo día. El peso sube y baja por el agua y la comida.</li></ul></section>';
+
+  tabs=document.getElementById("tabs"); tabs.innerHTML=tabHtml;
+  var main=document.getElementById("main"); main.innerHTML=html;
+
+  function num(s){ var n=parseFloat(String(s||"").replace(",",".")); return isNaN(n)?null:n; }
+  function f(n){ return (Math.round(n*10)/10).toFixed(1).replace(".",","); }
+  function setD(el,d){
+    if (d===null){ el.textContent="—"; el.className=""; return; }
+    if (Math.abs(d)<0.05){ el.textContent="0"; el.className=""; return; }
+    el.textContent=(d>0?"−":"+")+f(Math.abs(d)); el.className=d>0?"good":"bad";
+  }
+  function peso(){
+    var ini=num(state.v["p-ini"]), meta=num(state.v["p-meta"]), prev=ini, last=null, n=0;
+    for (var w=1;w<=WEEKS;w++){
+      var cur=num(state.v["dom-pc-"+w]), ch=document.getElementById("ch"+w), tt=document.getElementById("tt"+w);
+      if (cur===null){ setD(ch,null); setD(tt,null); continue; }
+      setD(ch, prev!==null ? prev-cur : null);
+      setD(tt, ini!==null ? ini-cur : null);
+      prev=cur; last=cur; n++;
+    }
+    var baj=(ini!==null&&last!==null)?ini-last:null;
+    function t(id,v){ document.getElementById(id).textContent=v; }
+    t("sAct", last!==null?f(last)+" kg":"—");
+    t("sBaj", baj!==null?f(baj)+" kg":"—");
+    t("sProm", (baj!==null&&n>0)?f(baj/n)+" kg":"—");
+    t("sFalta", (meta!==null&&last!==null)?(last>meta?f(last-meta)+" kg":"¡Meta lograda!"):"—");
+    t("hIni", ini!==null?f(ini)+" kg":"—"); t("hAct", last!==null?f(last)+" kg":"—"); t("hBaj", baj!==null?f(baj)+" kg":"—");
+  }
+
+  var sel=document.getElementById("semana");
+  for (var w=1;w<=WEEKS;w++){ var o=document.createElement("option"); o.value=w; o.textContent="Semana "+w; sel.appendChild(o); }
+  sel.value=state.week;
+  function mark(){ document.querySelectorAll("[data-w]").forEach(function(el){ el.classList.toggle("cur", +el.getAttribute("data-w")===+state.week); }); }
+  mark(); peso();
+  sel.addEventListener("change",function(){ state.week=+sel.value; save(); mark(); });
+
+  main.addEventListener("input",function(e){
+    var k=e.target.getAttribute("data-k"); if(!k) return;
+    state.v[k]=e.target.type==="checkbox"?(e.target.checked?"1":""):e.target.value;
+    save(); if(k.indexOf("p-")===0||k.indexOf("dom-pc-")===0) peso();
+  });
+  main.querySelectorAll("input[type=checkbox]").forEach(function(c){ c.checked=!!state.v[c.getAttribute("data-k")]; });
+
+  function show(id){
+    tabs.querySelectorAll(".tab").forEach(function(t){
+      var on=t.getAttribute("data-id")===id; t.setAttribute("aria-selected",on?"true":"false");
+      if(on&&t.scrollIntoView) t.scrollIntoView({inline:"center",block:"nearest"});
+    });
+    main.querySelectorAll(".day").forEach(function(s){ s.classList.toggle("on",s.id==="d-"+id); });
+  }
+  tabs.addEventListener("click",function(e){ var b=e.target.closest(".tab"); if(b) show(b.getAttribute("data-id")); });
+  main.addEventListener("click",function(e){ var g=e.target.closest("[data-go]"); if(g){ show(g.getAttribute("data-go")); window.scrollTo(0,0); } });
+  show(["dom","lun","mar","mie","jue","vie","sab"][new Date().getDay()]);
+
+  function imprimir(b){ document.body.classList.toggle("blank",b); window.print(); setTimeout(function(){document.body.classList.remove("blank");},500); }
+  document.getElementById("pImp").addEventListener("click",function(){imprimir(false);});
+  document.getElementById("pBlanco").addEventListener("click",function(){imprimir(true);});
+})();
+</script>
+</body>
+</html>
