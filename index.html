@@ -286,7 +286,19 @@ tr:last-child td{border-bottom:0}
   }
   tabs.addEventListener("click",function(e){ var b=e.target.closest(".tab"); if(b) show(b.getAttribute("data-id")); });
   main.addEventListener("click",function(e){ var g=e.target.closest("[data-go]"); if(g){ show(g.getAttribute("data-go")); window.scrollTo(0,0); } });
-  show(["dom","lun","mar","mie","jue","vie","sab"][new Date().getDay()]);
+  var IDS=["dom","lun","mar","mie","jue","vie","sab"];
+  function hoyKey(){ var d=new Date(); return d.getFullYear()+"-"+d.getMonth()+"-"+d.getDate(); }
+  var lastKey=hoyKey(), hiddenAt=0;
+  show(IDS[new Date().getDay()]);
+  /* iOS deja la app en pausa y la reanuda donde quedó: al volver, si cambió el día o pasaron 10 min, abre el día de hoy */
+  function irHoy(){
+    var k=hoyKey();
+    if(k!==lastKey || (hiddenAt && Date.now()-hiddenAt>600000)){ lastKey=k; show(IDS[new Date().getDay()]); window.scrollTo(0,0); }
+    hiddenAt=0;
+  }
+  document.addEventListener("visibilitychange",function(){ if(document.hidden) hiddenAt=Date.now(); else irHoy(); });
+  window.addEventListener("pageshow",function(e){ if(e.persisted){ lastKey=""; irHoy(); } });
+  window.addEventListener("focus",irHoy);
 
 
   /* sincronización con Supabase */
