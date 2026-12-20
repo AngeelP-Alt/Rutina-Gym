@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mi plan de gimnasio</title>
 <meta name="theme-color" content="#0f1b2a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mi Gym">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
 :root{
   --bg:#e9edf2; --card:#fff; --ink:#142030; --mute:#5b6b7d; --line:#d5dce4; --soft:#f3f6f9; --cur:#fff1bf; --curb:#e8a100;
@@ -386,6 +393,11 @@ tr:last-child td{border-bottom:0}
   document.getElementById("pImp").addEventListener("click",function(){imprimir(false);});
   document.getElementById("pBlanco").addEventListener("click",function(){imprimir(true);});
 })();
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); });
+}
 </script>
 </body>
 </html>
