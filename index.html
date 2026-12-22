@@ -75,6 +75,27 @@ tr:last-child td{border-bottom:0}
 .tips li{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
 .go{margin-top:12px;display:inline-block;background:var(--peso);color:#fff;border:0;border-radius:999px;padding:11px 20px;font-weight:700;cursor:pointer}
 
+/* info ejercicios */
+.exh{display:flex;align-items:center;gap:8px}
+.info{flex:none;width:28px;height:28px;border-radius:50%;border:1.5px solid var(--c);background:transparent;color:var(--c);font:italic 700 .9rem/1 Georgia,serif;cursor:pointer;padding:0}
+dialog{width:min(560px,94vw);max-height:90vh;padding:0;border:0;border-radius:22px;background:var(--card);color:var(--ink);overflow:auto}
+dialog::backdrop{background:rgba(5,12,20,.6)}
+.dbody{padding:18px 18px 22px;position:relative}
+.dx{position:absolute;top:10px;right:10px;width:38px;height:38px;border-radius:50%;border:0;background:var(--soft);font-size:1.3rem;cursor:pointer}
+.dbody h3{margin:0 44px 4px 0;font-size:1.25rem;color:var(--c)}
+.dm{margin:0 0 12px;color:var(--mute)}
+.figs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:6px}
+.figs.one{grid-template-columns:1fr;max-width:280px;margin-inline:auto}
+figure{margin:0;text-align:center}
+figure svg{width:100%;height:auto;background:var(--soft);border-radius:14px;display:block}
+figcaption{font-size:.8rem;font-weight:700;color:var(--mute);margin-top:4px}
+.mc{fill:var(--line);stroke:var(--mute)}
+.dbody h4{margin:14px 0 6px;font-size:.95rem}
+.dbody ol{margin:0;padding-left:20px;display:grid;gap:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:0;margin:0;list-style:none}
+.chips li{background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:.85rem}
+.vn{font-size:.82rem;color:var(--mute);margin:6px 0 0}
+@media print{.info{display:none}}
 /* sync */
 .syncbox{display:none;margin-top:12px;background:rgba(255,255,255,.1);border-radius:16px;padding:14px;max-width:640px}
 .syncbox.on{display:block}
@@ -165,6 +186,7 @@ tr:last-child td{border-bottom:0}
 </div>
 <nav id="tabs" role="tablist" aria-label="Días y peso"></nav>
 <main id="main"></main>
+<dialog id="dlg" aria-label="Información del ejercicio"></dialog>
 
 <script>
 (function(){
@@ -198,7 +220,7 @@ tr:last-child td{border-bottom:0}
     for (var w=1;w<=WEEKS;w++) th+='<th data-w="'+w+'">Sem '+w+'</th>';
     var rows="";
     d.ex.forEach(function(e,i){
-      rows+='<tr><td class="ex"><b>'+esc(e[0])+'</b>'+(e[1]?'<span>'+esc(e[1])+'</span>':'')+'</td><td class="ser">3 × 12–15</td>';
+      rows+='<tr><td class="ex"><div class="exh"><b>'+esc(e[0])+'</b><button class="info" data-ex="'+esc(e[0])+'" aria-label="Información: '+esc(e[0])+'">i</button></div>'+(e[1]?'<span>'+esc(e[1])+'</span>':'')+'</td><td class="ser">3 × 12–15</td>';
       for (var w=1;w<=WEEKS;w++) rows+='<td data-w="'+w+'">'+inp(d.id+"-"+i+"-"+w, d.n+", "+e[0]+", semana "+w+" (kg)")+'</td>';
       rows+='</tr>';
     });
@@ -400,6 +422,96 @@ tr:last-child td{border-bottom:0}
   document.getElementById("bSync").addEventListener("click",function(){ box.classList.toggle("on"); if(box.classList.contains("on")) startPair(); else stopPair(); });
   renderBox(); pull();
   document.addEventListener("visibilitychange",function(){ if(!document.hidden) pull(); });
+
+  /* información y técnica de cada ejercicio */
+  var K='class="mc" ';
+  function seat(x,bk){return '<rect '+K+'x="'+(x-18)+'" y="134" width="56" height="8" rx="3"/><line '+K+'x1="'+(x-6)+'" y1="142" x2="'+(x-6)+'" y2="190" stroke-width="4"/>'+(bk?'<rect '+K+'x="'+(x-19)+'" y="56" width="8" height="80" rx="3"/>':'');}
+  function col(x){return '<line '+K+'x1="'+x+'" y1="8" x2="'+x+'" y2="190" stroke-width="4"/>';}
+  var INFO=[
+  {n:"Press de pecho en máquina",m:"Pecho, hombros y tríceps.",q:"Máquina de press de pecho,Press con mancuernas en banco plano,Press de pecho en máquina Smith,Flexiones de brazos",
+   s:["Ajusta el asiento para que las asas queden a la altura del pecho.","Espalda y cabeza apoyadas, pies firmes en el suelo y omóplatos juntos.","Empuja hasta estirar los brazos sin bloquear los codos y vuelve lento, en 2 a 3 segundos."],e:"Despegar la espalda del respaldo o encoger los hombros.",
+   p:[[70,130,180,90,0,280,90],[70,130,180,90,0,90,90]],o:"h",sc:seat(70,1)},
+  {n:"Press de hombro (máquina o mancuernas)",m:"Hombros y tríceps.",q:"Máquina de press de hombros,Mancuernas sentado,Mancuernas de pie,Barra en máquina Smith,Press Arnold",
+   s:["Siéntate con la espalda apoyada y las mancuernas a la altura de los hombros.","Empuja hacia arriba sin arquear la espalda baja, hasta casi estirar los brazos.","Baja controlado hasta que los codos queden cerca de los 90 grados."],e:"Arquear la zona lumbar para ayudarte a empujar.",
+   p:[[70,130,180,90,0,20,180],[70,130,180,90,0,180,180]],o:"d",sc:seat(70,1)},
+  {n:"Elevaciones laterales con mancuernas",m:"Deltoides, la parte lateral del hombro.",q:"Mancuernas de pie,Polea baja,Máquina de elevaciones laterales,Banda elástica",
+   s:["De pie, codos ligeramente flexionados y las mancuernas a los lados.","Sube los brazos hacia los lados hasta la altura de los hombros.","Baja despacio sin balancear el tronco. Usa poco peso."],e:"Impulsarte con el cuerpo o subir más arriba de los hombros.",
+   v:"Dibujo de perfil: en la realidad los brazos suben hacia los lados, no hacia el frente.",p:[[95,100,180,0,0,0,0],[95,100,180,0,0,85,70]],o:"d",sc:""},
+  {n:"Tríceps tras la cabeza con mancuerna",m:"Tríceps.",q:"Mancuerna con las dos manos,Polea con cuerda sobre la cabeza,Barra W acostado,Máquina de extensión de tríceps",
+   s:["Sentado, sostén la mancuerna sobre la cabeza con los brazos estirados.","Baja la mancuerna detrás de la nuca doblando solo los codos, que apuntan hacia arriba.","Estira los brazos sin mover los codos ni arquear la espalda."],e:"Abrir los codos hacia los lados o mover el tronco.",
+   v:"El dibujo muestra un brazo. Puedes usar la mancuerna con una o con las dos manos.",p:[[70,130,180,90,0,180,340],[70,130,180,90,0,180,180]],o:"d",sc:seat(70,1)},
+  {n:"Extensión de tríceps en polea",m:"Tríceps.",q:"Polea alta con cuerda,Polea alta con barra recta,Fondos asistidos en máquina,Fondos en banco",
+   s:["De pie frente a la polea, con los codos pegados a las costillas.","Empuja hacia abajo estirando los codos sin moverlos del cuerpo.","Sube controlado hasta que las manos lleguen al pecho."],e:"Inclinarte sobre el peso o separar los codos.",
+   p:[[95,100,180,0,0,15,130],[95,100,180,0,0,15,15]],o:"c:146,12",sc:col(150)},
+  {n:"Remo",m:"Espalda media, dorsales y bíceps.",q:"Máquina de remo sentado,Polea baja con agarre,Remo con mancuerna a una mano,Remo en máquina con apoyo de pecho,Remo con barra",
+   s:["Siéntate con el pecho erguido y los pies apoyados en la plataforma.","Tira llevando los codos hacia atrás y junta los omóplatos al final.","Vuelve despacio, estirando los brazos sin encorvarte."],e:"Jalar solo con los brazos o balancear la espalda.",
+   p:[[80,130,185,90,15,90,90],[80,130,190,90,15,265,90]],o:"c:195,80",sc:seat(80,0)+'<line '+K+'x1="146" y1="148" x2="146" y2="190" stroke-width="5"/>'},
+  {n:"Jalón al pecho en polea",m:"Dorsales y bíceps.",q:"Jalón con barra ancha,Jalón con agarre neutro,Máquina de dominadas asistidas,Remo en polea alta,Dominadas",
+   s:["Ajusta la almohadilla sobre los muslos y agarra la barra un poco más ancho que los hombros.","Inclina el tronco levemente y baja la barra a la parte alta del pecho, con los codos hacia abajo.","Sube despacio hasta estirar los brazos, sin despegarte del asiento."],e:"Jalar la barra detrás de la nuca o balancearte.",
+   p:[[80,130,190,90,0,170,170],[80,130,190,90,0,345,160]],o:"c:85,5",sc:seat(80,0)+'<rect '+K+'x="98" y="116" width="34" height="8" rx="3"/>'},
+  {n:"Face pull o remo con mancuerna",m:"Hombro posterior, trapecio y manguito rotador.",q:"Polea a la altura de la cara con cuerda,Máquina de pájaro,Remo inclinado con mancuernas,Banda elástica",
+   s:["Ajusta la polea a la altura de la cara y toma la cuerda con las palmas hacia ti.","Tira hacia la cara abriendo los codos, que quedan altos.","Vuelve controlado. Usa poco peso y cuida la postura."],e:"Usar demasiado peso y echar el cuerpo hacia atrás.",
+   p:[[95,100,180,0,0,90,90],[95,100,180,0,0,270,60]],o:"c:188,50",sc:col(190)},
+  {n:"Curl de bíceps con barra W",m:"Bíceps.",q:"Barra W o recta,Polea baja con barra,Máquina de curl de bíceps,Mancuernas alternas,Banco Scott",
+   s:["De pie, con los codos pegados a los costados y las manos en las curvas de la barra.","Sube la barra doblando solo los codos, hasta el pecho.","Baja en 2 a 3 segundos sin balancear la espalda."],e:"Balancear el cuerpo o despegar los codos.",
+   p:[[95,100,180,0,0,0,0],[95,100,180,0,0,0,150]],o:"b",sc:""},
+  {n:"Curl martillo con mancuernas",m:"Bíceps, braquial y antebrazo.",q:"Mancuernas de pie,Polea con cuerda,Banco inclinado,Máquina de curl con agarre neutro",
+   s:["De pie con las mancuernas y las palmas mirándose entre sí.","Sube sin girar las muñecas, con los codos fijos junto al cuerpo.","Baja lento hasta estirar los brazos."],e:"Mover los codos hacia adelante o impulsarte.",
+   p:[[95,100,180,0,0,0,0],[95,100,180,0,0,0,150]],o:"d",sc:""},
+  {n:"Leg press",m:"Cuádriceps, glúteos e isquiotibiales.",q:"Prensa inclinada a 45 grados,Prensa horizontal,Sentadilla en máquina Smith,Sentadilla goblet con mancuerna,Hack squat",
+   s:["Espalda y glúteos bien apoyados. Pies al ancho de los hombros, en el centro de la plataforma.","Baja hasta que las rodillas formen unos 90 grados, alineadas con los pies.","Empuja sin bloquear las rodillas al estirar y vuelve despacio."],e:"Despegar la cadera del asiento o dejar que las rodillas se vayan hacia adentro.",
+   p:[[75,140,225,160,75,0,90,165],[75,140,225,135,135,0,90,225]],o:"f",sc:'<line '+K+'x1="69" y1="148" x2="20" y2="99" stroke-width="7" stroke-linecap="round"/><rect '+K+'x="62" y="146" width="30" height="7" rx="3"/>'},
+  {n:"Extensión de piernas",m:"Cuádriceps.",q:"Máquina de extensión,Banda elástica con tobillera,Sentadilla búlgara,Sentadilla goblet,Zancadas",
+   s:["Ajusta el respaldo para que la rodilla quede en el borde del asiento y la almohadilla sobre los tobillos.","Estira las piernas hasta casi extender las rodillas y aprieta el muslo.","Baja lento, en 2 a 3 segundos, sin dejar caer el peso."],e:"Levantar la cadera del asiento o usar impulso.",
+   p:[[70,130,180,90,0,5,20],[70,130,180,90,95,5,20]],o:"a",sc:seat(70,1)},
+  {n:"Curl de pierna",m:"Isquiotibiales.",q:"Curl de pierna sentado,Curl de pierna acostado,Curl con pelota o deslizadores,Peso muerto rumano con mancuernas,Curl en polea con tobillera",
+   s:["Ajusta la almohadilla justo sobre los talones y la rodilla alineada con el eje de la máquina.","Dobla las rodillas llevando los talones hacia los glúteos.","Vuelve lento sin soltar el peso de golpe."],e:"Mover la cadera o usar impulso.",
+   p:[[70,130,180,90,95,5,20],[70,130,180,90,350,5,20]],o:"a",sc:seat(70,1)},
+  {n:"Elevación de talones",m:"Pantorrillas.",q:"Máquina de pantorrillas de pie,Prensa de piernas,Escalón con mancuernas,Máquina de pantorrillas sentado",
+   s:["Pies al ancho de la cadera con las puntas hacia adelante. Apóyate si necesitas equilibrio.","Sube lo más alto que puedas sobre la punta de los pies y haz una pausa de 1 segundo.","Baja lento hasta estirar bien las pantorrillas."],e:"Rebotar o recorrer poco rango.",
+   p:[[95,100,180,0,0,0,0,90],[95,92,180,0,0,0,0,55]],o:"d",sc:""},
+  {n:"Puente de glúteos o hip thrust",m:"Glúteos e isquiotibiales.",q:"Puente de glúteos en el suelo,Hip thrust con la espalda en un banco,Hip thrust en máquina,Con barra o mancuerna sobre la cadera,Puente a una pierna",
+   s:["Boca arriba, con las rodillas dobladas y los pies apoyados al ancho de la cadera.","Sube la cadera apretando los glúteos hasta formar una línea recta de hombros a rodillas.","Haz una pausa de 1 segundo arriba y baja controlado."],e:"Arquear la espalda baja en vez de usar los glúteos.",
+   v:"Dibujo en el suelo. También puedes apoyar la parte alta de la espalda en un banco.",p:[[110,184,270,150,10,90,90],[112,153,308,100,0,90,90]],o:"",sc:""},
+  {n:"Abdominales (plancha o crunch)",m:"Abdomen y core.",q:"Plancha en el suelo,Plancha con las manos en un banco,Crunch en máquina,Crunch en polea,Elevación de piernas,Plancha lateral",
+   s:["Apoya los antebrazos y las puntas de los pies, con los codos bajo los hombros.","Mantén una línea recta de cabeza a talones, apretando abdomen y glúteos.","Respira normal. Empieza con 20 a 30 segundos e ve aumentando."],e:"Dejar caer la cadera o subirla demasiado.",
+   p:[[88,164,257,77,77,0,90,60]],o:"",sc:""}
+  ];
+  function D(a){a*=Math.PI/180;return [Math.sin(a),Math.cos(a)];}
+  function P(p,a,l){var d=D(a);return [p[0]+d[0]*l,p[1]+d[1]*l];}
+  function ln(pts,c,w){return '<polyline fill="none" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round" points="'+pts.map(function(p){return p[0].toFixed(1)+","+p[1].toFixed(1);}).join(" ")+'"/>';}
+  function fig(q,o,sc){
+    var hp=[q[0],q[1]], s=P(hp,q[2],50), hd=P(s,D(q[2])[1]>.2?270:q[2],16), k=P(hp,q[3],45), a=P(k,q[4],45),
+        t=P(a,q[7]==null?90:q[7],16), e=P(s,q[5],32), w=P(e,q[6],30), c=o.charAt(0), g;
+    g='<svg viewBox="0 0 200 200" role="img" aria-hidden="true"><line x1="6" y1="190" x2="194" y2="190" stroke="var(--line)" stroke-width="2"/>'+sc;
+    if(c==="c"){ var z=o.slice(2).split(","); g+='<line x1="'+w[0].toFixed(1)+'" y1="'+w[1].toFixed(1)+'" x2="'+z[0]+'" y2="'+z[1]+'" stroke="var(--mute)" stroke-width="1.5"/><circle '+K+'cx="'+z[0]+'" cy="'+z[1]+'" r="4"/>'; }
+    if(c==="f"){ var u=P(a,q[4],6); g+=ln([P(u,q[7],-30),P(u,q[7],30)],"var(--mute)",5); }
+    g+=ln([hp,s],"var(--ink)",9)+ln([hp,k,a,t],"var(--ink)",9)+'<circle cx="'+hd[0].toFixed(1)+'" cy="'+hd[1].toFixed(1)+'" r="11" fill="var(--ink)"/>'+ln([s,e,w],"var(--c)",7);
+    var wx=w[0].toFixed(1), wy=w[1].toFixed(1), F='fill="var(--curb)" stroke="var(--ink)" stroke-width="1.5"';
+    if(c==="b") g+='<circle cx="'+wx+'" cy="'+wy+'" r="9" '+F+'/>';
+    if(c==="d") g+='<rect x="'+(w[0]-8).toFixed(1)+'" y="'+(w[1]-4.5).toFixed(1)+'" width="16" height="9" rx="3" '+F+'/>';
+    if(c==="h"||c==="c") g+='<circle cx="'+wx+'" cy="'+wy+'" r="4" '+F+'/>';
+    if(c==="a") g+='<circle cx="'+a[0].toFixed(1)+'" cy="'+a[1].toFixed(1)+'" r="6" '+F+'/>';
+    return g+'</svg>';
+  }
+  var dlg=document.getElementById("dlg");
+  function abrirInfo(btn){
+    var nm=btn.getAttribute("data-ex"), x=null;
+    INFO.forEach(function(i){ if(i.n===nm) x=i; });
+    if(!x) return;
+    var sec=btn.closest(".day"); dlg.setAttribute("style",sec?sec.getAttribute("style")||"":"");
+    var f=x.p.length===1 ? '<figure>'+fig(x.p[0],x.o,x.sc)+'<figcaption>Posición</figcaption></figure>'
+      : '<figure>'+fig(x.p[0],x.o,x.sc)+'<figcaption>Inicio</figcaption></figure><figure>'+fig(x.p[1],x.o,x.sc)+'<figcaption>Final</figcaption></figure>';
+    dlg.innerHTML='<div class="dbody"><button class="dx" aria-label="Cerrar">×</button><h3>'+esc(x.n)+'</h3><p class="dm">'+esc(x.m)+'</p>'
+      +'<div class="figs'+(x.p.length===1?' one':'')+'">'+f+'</div>'+(x.v?'<p class="vn">'+esc(x.v)+'</p>':'')
+      +'<h4>Cómo hacerlo</h4><ol>'+x.s.map(function(t){return '<li>'+esc(t)+'</li>';}).join("")+'</ol>'
+      +'<h4>Error común</h4><p style="margin:0">'+esc(x.e)+'</p>'
+      +'<h4>También se puede hacer en</h4><ul class="chips">'+x.q.split(",").map(function(t){return '<li>'+esc(t)+'</li>';}).join("")+'</ul>'
+      +'<p class="vn" style="margin-top:14px">Si sientes dolor en las articulaciones (no el cansancio normal del músculo), detén el ejercicio.</p></div>';
+    if(dlg.showModal) dlg.showModal(); else dlg.setAttribute("open","");
+  }
+  main.addEventListener("click",function(e){ var b=e.target.closest(".info"); if(b) abrirInfo(b); });
+  dlg.addEventListener("click",function(e){ if(e.target===dlg || e.target.closest(".dx")) dlg.close(); });
 
   function imprimir(b){ document.body.classList.toggle("blank",b); window.print(); setTimeout(function(){document.body.classList.remove("blank");},500); }
   document.getElementById("pImp").addEventListener("click",function(){imprimir(false);});
